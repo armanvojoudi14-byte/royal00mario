@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Royal Mario Pro PLUS</title>
+  <style>
+    :root{
+      --bg1:#08111f; --bg2:#122645; --panel:rgba(15, 25, 45, .86); --panel2:rgba(28, 40, 68, .92);
+      --text:#f8fbff; --muted:#b7c6e3; --gold:#ffd56a; --gold2:#ffb84d; --red:#ff5b6e;
+      --green:#5bff9d; --blue:#6ac7ff; --orange:#ff9955; --shadow:0 12px 30px rgba(0,0,0,.35);
+      --radius:18px; --stroke:1px solid rgba(255,255,255,.12);
+      --font:system-ui,-apple-system,Segoe UI,Roboto,Tahoma,sans-serif;
+    }
+    *{box-sizing:border-box;user-select:none;-webkit-user-select:none}
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:var(--font);background:radial-gradient(circle at top,var(--bg2),var(--bg1) 65%)}
+    canvas{display:block;width:100vw;height:100vh;touch-action:none}
+    .hud{position:fixed;top:10px;left:10px;right:10px;z-index:20;display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;pointer-events:none}
+    .card{pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.05));backdrop-filter:blur(10px);color:var(--text);border:var(--stroke);border-radius:14px;box-shadow:var(--shadow);padding:8px 12px;font-weight:700;display:flex;gap:8px;align-items:center}
+    .card b{color:var(--gold)}
+    .message{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:25;background:rgba(0,0,0,.65);color:#fff;padding:10px 14px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none}
+    .message.show{opacity:1;transform:translateX(-50%) translateY(-6px)}
+    .menu{position:fixed;inset:0;display:none;z-index:40;background:linear-gradient(180deg,rgba(4,10,20,.72),rgba(10,20,40,.92));backdrop-filter:blur(10px);color:var(--text);overflow:auto;padding:22px 14px;}
+    .menu.show{display:flex;align-items:center;justify-content:center}
+    .panel{width:min(920px,100%);background:linear-gradient(180deg,var(--panel2),var(--panel));border:var(--stroke);border-radius:24px;box-shadow:var(--shadow);padding:20px;}
+    .title{font-size:32px;margin:0 0 8px;color:var(--gold);text-shadow:0 3px 0 rgba(0,0,0,.25);}
+    .sub{margin:0 0 18px;color:var(--muted);line-height:1.8}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .box{background:rgba(255,255,255,.06);border:var(--stroke);border-radius:18px;padding:14px}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .sp{height:12px}
+    .btn{border:0;border-radius:14px;padding:12px 16px;background:linear-gradient(180deg,#ffcf63,#ff9f2e);color:#261600;font-weight:900;cursor:pointer;box-shadow:0 10px 18px rgba(255,160,60,.22);transform:skew(-8deg);transition:.15s;}
+    .btn span{display:inline-block;transform:skew(8deg)}
+    .btn:hover{filter:brightness(1.05);transform:skew(-8deg) translateY(-1px)}
+    .btn:active{transform:skew(-8deg) translateY(1px) scale(.98)}
+    .btn.blue{background:linear-gradient(180deg,#7de0ff,#3aa6ff)}
+    .btn.green{background:linear-gradient(180deg,#84ffb0,#39d97d)}
+    .btn.red{background:linear-gradient(180deg,#ff90a0,#ff5064)}
+    .btn.dark{background:linear-gradient(180deg,#31435f,#1d2940);color:#fff}
+    .input,.select,.range{width:100%;background:rgba(255,255,255,.08);color:var(--text);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:12px 14px;outline:none;font-size:15px}
+    .label{display:block;margin:0 0 8px;color:var(--muted);font-size:14px}
+    .small{font-size:13px;color:var(--muted);line-height:1.8}
+    .shop-item{display:flex;justify-content:space-between;align-items:center;gap:12px;background:rgba(255,255,255,.06);border:var(--stroke);border-radius:16px;padding:12px;margin-top:10px}
+    .shop-item strong{display:block;color:#fff}
+    .tag{display:inline-block;margin-inline-start:8px;font-size:12px;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.1);color:var(--muted)}
+    .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .footer{margin-top:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+    .links a{color:var(--blue);text-decoration:none}
+    .links a:hover{text-decoration:underline}
+    .controls{position:fixed;left:0;right:0;bottom:0;z-index:22;display:flex;justify-content:space-between;align-items:flex-end;padding:14px;pointer-events:none}
+    .pad,.actions{display:flex;gap:10px;pointer-events:auto}
+    .cbtn{width:64px;height:64px;border-radius:18px;border:0;color:#fff;font-size:22px;font-weight:900;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(8px);box-shadow:var(--shadow);}
+    .cbtn:active{transform:scale(.96)}
+    .cbtn.accent{background:linear-gradient(180deg,#ffbf57,#ff8f2f);color:#261600}
+    @media (max-width:760px){ .grid,.two{grid-template-columns:1fr} .title{font-size:26px} .cbtn{width:58px;height:58px} }
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div class="hud">
+    <div class="card">👤 <span id="uiPlayer">Player</span></div>
+    <div class="card">❤️ <span id="uiHealth">100</span></div>
+    <div class="card">🪙 <b id="uiCoins">0</b> RM</div>
+    <div class="card">🏁 <span id="uiArena">1</span></div>
+    <div class="card">🧠 <span id="uiDifficulty">Normal</span></div>
+    <div class="card">⭐ <span id="uiScore">0</span></div>
+  </div>
+
+  <div id="msg" class="message">...</div>
+
+  <div class="controls">
+    <div class="pad">
+      <button class="cbtn" id="leftBtn">◀</button>
+      <button class="cbtn" id="rightBtn">▶</button>
+    </div>
+    <div class="actions">
+      <button class="cbtn accent" id="jumpBtn">⤒</button>
+      <button class="cbtn accent" id="attackBtn">⚔</button>
+      <button class="cbtn" id="dashBtn">⇥</button>
+    </div>
+  </div>
+
+  <div class="menu show" id="startMenu">
+    <div class="panel">
+      <h1 class="title">Royal Mario Pro PLUS</h1>
+      <p class="sub" id="menuSub">نسخه‌ی آفلاین، یک‌فایلی و ذخیره‌شونده با LocalStorage — ترکیبی از پلتفرمر، ارتقا، نبرد و آرنا.</p>
+
+      <div class="grid">
+        <div class="box">
+          <label class="label" id="lblPlayerName">نام بازیکن</label>
+          <input id="playerNameInput" class="input" placeholder="مثلاً Ali" />
+          <div class="sp"></div>
+          <label class="label" id="lblLang">زبان</label>
+          <select id="langSelect" class="select">
+            <option value="fa">فارسی</option>
+            <option value="en">English</option>
+            <option value="ar">العربية</option>
+          </select>
+          <div class="sp"></div>
+          <label class="label" id="lblDiff">دشواری بات</label>
+          <select id="difficultySelect" class="select">
+            <option value="easy" id="optEasy">آسان</option>
+            <option value="normal" id="optNormal">متوسط</option>
+            <option value="hard" id="optHard">سخت</option>
+          </select>
+          <div class="sp"></div>
+          <label class="label"><span id="lblVolume">صدا:</span> <span id="volLabel">80%</span></label>
+          <input id="volumeInput" class="range" type="range" min="0" max="100" value="80" />
+        </div>
+
+        <div class="box">
+          <div class="small" id="featuresList"><b>ویژگی‌ها:</b><br>• حرکت و پرش<br>• دشمن با هوش مصنوعی<br>• حمله و داش<br>• امتیاز و سکه RM<br>• فروشگاه ارتقاها<br>• ذخیره خودکار</div>
+          <div class="sp"></div>
+          <div class="row">
+            <button class="btn green" id="continueBtn"><span id="btnContinue">ادامه</span></button>
+            <button class="btn blue" id="newRunBtn"><span id="btnNewRun">شروع جدید</span></button>
+            <button class="btn dark" id="shopBtn"><span id="btnShop">فروشگاه</span></button>
+          </div>
+          <div class="sp"></div>
+          <div class="small" id="controlsHint">کنترل: ← → برای حرکت، ↑ یا Space برای پرش، Z یا Attack برای حمله، X برای Dash</div>
+        </div>
+      </div>
+
+      <div class="sp"></div>
+      <div class="two">
+        <div class="box">
+          <div class="label" id="lblLinks">لینک‌ها</div>
+          <div class="links small">
+            <a href="https://ble.ir/royal0mario" target="_blank" id="linkBale">کانال بله</a> · 
+            <a href="https://reymit.ir/arman0legendry" target="_blank" id="linkDonate">حمایت مالی</a>
+          </div>
+        </div>
+        <div class="box"><div class="label" id="lblCredits">اعتبار</div><div class="small" id="txtCredits">این بازی توسط محمد آرمان وجودی ساخته شده است.</div></div>
+      </div>
+      <div class="footer"><div>RM = Royal Money</div><div>Saved in LocalStorage</div></div>
+    </div>
+  </div>
+
+  <div class="menu" id="shopMenu">
+    <div class="panel">
+      <h2 class="title" id="shopTitle">فروشگاه ارتقاها</h2>
+      <p class="sub" id="shopSub">آیتم‌ها را با سکه‌ی RM بخر.</p>
+      <div class="shop-item"><div><strong id="itemSwordTitle">شمشیر رویال <span class="tag">+Attack</span></strong><div class="small" id="itemSwordSub">افزایش قدرت ضربه.</div></div><button class="btn" onclick="buy('sword')"><span>20 RM</span></button></div>
+      <div class="shop-item"><div><strong id="itemShieldTitle">سپر کهکشانی <span class="tag">+Defense</span></strong><div class="small" id="itemShieldSub">کاهش آسیب دریافتی.</div></div><button class="btn" onclick="buy('shield')"><span>30 RM</span></button></div>
+      <div class="shop-item"><div><strong id="itemSpeedTitle">کفش سرعت <span class="tag">+Speed</span></strong><div class="small" id="itemSpeedSub">افزایش سرعت حرکت.</div></div><button class="btn" onclick="buy('speed')"><span>25 RM</span></button></div>
+      <div class="shop-item"><div><strong id="itemHealthTitle">قلب اضافی <span class="tag">+HP</span></strong><div class="small" id="itemHealthSub">افزایش حداکثر جان.</div></div><button class="btn" onclick="buy('health')"><span>35 RM</span></button></div>
+      <div class="sp"></div>
+      <div class="row"><button class="btn green" onclick="closeShop()"><span id="btnShopClose">بستن</span></button><button class="btn red" onclick="resetSave()"><span id="btnShopReset">ریست ذخیره</span></button></div>
+      <div class="sp"></div><div class="box small" id="shopState"></div>
+    </div>
+  </div>
+
+  <div class="menu" id="gameOverMenu"><div class="panel" style="text-align:center"><h2 class="title" id="gameOverTitle">Game Over</h2><p class="sub" id="gameOverSub">شکست خوردی.</p><div class="row" style="justify-content:center"><button class="btn green" onclick="restartRun()"><span id="btnRestart">شروع دوباره</span></button><button class="btn dark" onclick="backToMenu()"><span id="btnGameOverBack">بازگشت</span></button></div></div></div>
+  <div class="menu" id="victoryMenu"><div class="panel" style="text-align:center"><h2 class="title" id="victoryTitle">مرحله تمام شد!</h2><p class="sub" id="rewardText">+0 RM</p><div class="row" style="justify-content:center"><button class="btn green" onclick="nextArena()"><span id="btnVicContinue">ادامه</span></button><button class="btn dark" onclick="backToMenu()"><span id="btnVicBack">بازگشت</span></button></div></div></div>
+  <script>
+  (() => {
+    const canvas = document.getElementById('game'); const ctx = canvas.getContext('2d');
+    const uiPlayer = document.getElementById('uiPlayer'); const uiHealth = document.getElementById('uiHealth');
+    const uiCoins = document.getElementById('uiCoins'); const uiArena = document.getElementById('uiArena');
+    const uiDifficulty = document.getElementById('uiDifficulty'); const uiScore = document.getElementById('uiScore');
+    const msg = document.getElementById('msg'); const startMenu = document.getElementById('startMenu');
+    const shopMenu = document.getElementById('shopMenu'); const gameOverMenu = document.getElementById('gameOverMenu');
+    const victoryMenu = document.getElementById('victoryMenu'); const playerNameInput = document.getElementById('playerNameInput');
+    const langSelect = document.getElementById('langSelect'); const difficultySelect = document.getElementById('difficultySelect');
+    const volumeInput = document.getElementById('volumeInput'); const volLabel = document.getElementById('volLabel');
+    const shopState = document.getElementById('shopState'); const leftBtn = document.getElementById('leftBtn');
+    const rightBtn = document.getElementById('rightBtn'); const jumpBtn = document.getElementById('jumpBtn');
+    const attackBtn = document.getElementById('attackBtn'); const dashBtn = document.getElementById('dashBtn');
+    const LS_KEY = 'royalMarioPlusSave_v1';
+
+    // --- DIGITAL SOUND ENGINE ---
+    let audioCtx = null;
+    function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+    function playTone(freq, type, duration, volMod = 1) {
+      try {
+        initAudio(); if (!audioCtx) return;
+        const v = (state.volume / 100) * 0.15 * volMod; if (v <= 0) return;
+        const osc = audioCtx.createOscillator(); const gainNode = audioCtx.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gainNode.gain.setValueAtTime(v, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gainNode); gainNode.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + duration);
+      } catch(e) {}
+    }
+    function playSound(type) {
+      if (type === 'jump') { playTone(150, 'triangle', 0.15); setTimeout(() => playTone(300, 'triangle', 0.15), 40); }
+      if (type === 'coin') { playTone(587.33, 'sine', 0.1); setTimeout(() => playTone(880, 'sine', 0.2), 60); }
+      if (type === 'attack') { playTone(120, 'sawtooth', 0.08, 0.6); }
+      if (type === 'hitEnemy') { playTone(220, 'square', 0.1, 0.8); }
+      if (type === 'hitPlayer') { playTone(90, 'sawtooth', 0.25, 1.5); playTone(60, 'sawtooth', 0.2, 1.5); }
+      if (type === 'gameover') {
+        const now = audioCtx ? audioCtx.currentTime : 0;
+        playTone(200, 'square', 0.3); setTimeout(() => playTone(170, 'square', 0.3), 150);
+        setTimeout(() => playTone(130, 'square', 0.5), 300);
+      }
+    }
+    // Mellow Background Music Loop
+    let bgmStep = 0;
+    setInterval(() => {
+      if (state.volume <= 0) return;
+      try {
+        initAudio();
+        const notesMenu = [261.63, 0, 293.66, 329.63, 0, 349.23, 392.00, 0];
+        const notesGame = [329.63, 392.00, 523.25, 0, 440.00, 493.88, 392.00, 0];
+        const currentNotes = state.running ? notesGame : notesMenu;
+        const freq = currentNotes[bgmStep % currentNotes.length];
+        if (freq > 0) playTone(freq, 'sine', 0.18, 0.25);
+        bgmStep++;
+      } catch(e) {}
+    }, 220);
+
+    const translations = {
+      fa: { player:'بازیکن', easy:'آسان', normal:'متوسط', hard:'سخت', menuSub: 'نسخه‌ی آفلاین، یک‌فایلی و ذخیره‌شونده با LocalStorage — ترکیبی از پلتفرمر، ارتقا، نبرد و آرنا.', lblPlayerName: 'نام بازیکن', lblLang: 'زبان', lblDiff: 'دشواری بات', lblVolume: 'صدا:', optEasy: 'آسان', optNormal: 'متوسط', optHard: 'سخت', featuresList: '<b>ویژگی‌ها:</b><br>• حرکت و پرش<br>• دشمن با هوش مصنوعی<br>• حمله و داش<br>• امتیاز و سکه RM<br>• فروشگاه ارتقاها<br>• ذخیره خودکار', btnContinue: 'ادامه', btnNewRun: 'شروع جدید', btnShop: 'فروشگاه', controlsHint: 'کنترل: ← → برای حرکت، ↑ یا Space برای پرش، Z یا Attack برای حمله., X برای Dash', lblLinks: 'لینک‌ها', linkBale: 'کانال بله', linkDonate: 'حمایت مالی', lblCredits: 'اعتبار', txtCredits: 'این بازی توسط محمد آرمان وجودی ساخته شده است.', shopTitle: 'فروشگاه ارتقاها', shopSub: 'آیتم‌ها را با سکه‌ی RM بخر. بعضی‌ها دائمی‌اند و بعضی‌ها در نبرد اثر دارند.', itemSwordTitle: 'شمشیر رویال <span class="tag">+Attack</span>', itemSwordSub: 'افزایش قدرت ضربه و برد حمله.', itemShieldTitle: 'سپر کهکشانی <span class="tag">+Defense</span>', itemShieldSub: 'کاهش آسیب دریافتی.', itemSpeedTitle: 'کفش سرعت <span class="tag">+Speed</span>', itemSpeedSub: 'افزایش سرعت حرکت.', itemHealthTitle: 'قلب اضافی <span class="tag">+HP</span>', itemHealthSub: 'افزایش حداکثر جان.', btnShopClose: 'بستن', btnShopReset: 'ریست ذخیره', gameOverTitle: 'Game Over', gameOverSub: 'شکست خوردی. دوباره تلاش کن و قوی‌تر برگرد.', btnRestart: 'شروع دوباره', btnGameOverBack: 'بازگشت', victoryTitle: 'مرحله تمام شد!', btnVicContinue: 'ادامه', btnVicBack: 'بازگشت', shopStateTitle: 'وضعیت فعلی:', shopCoins: 'سکه', shopHealth: 'جان', shopSpeed: 'سرعت', shopAttack: 'قدرت حمله', shopArena: 'آرنای باز', msgNoMoney: 'RM کافی نیست', msgBuySuccess: 'خرید انجام شد', msgStart: 'شروع شد', msgPlaceholder: 'مثلاً Ali' },
+      en: { player:'Player', easy:'Easy', normal:'Normal', hard:'Hard', menuSub: 'Offline, single-file, auto-saving version with LocalStorage — a mix of platformer, upgrade, battle, and arena.', lblPlayerName: 'Player Name', lblLang: 'Language', lblDiff: 'Bot Difficulty', lblVolume: 'Volume:', optEasy: 'Easy', optNormal: 'Normal', optHard: 'Hard', featuresList: '<b>Features:</b><br>• Move & Jump<br>• AI Enemies<br>• Attack & Dash<br>• Score & RM Coins<br>• Upgrade Shop<br>• Auto Save', btnContinue: 'Continue', btnNewRun: 'New Run', btnShop: 'Shop', controlsHint: 'Controls: ← → to move, ↑ or Space to jump, Z or Attack to strike, X to Dash', lblLinks: 'Links', linkBale: 'Bale Channel', linkDonate: 'Donate', lblCredits: 'Credits', txtCredits: 'This game was made by Mohammad Arman Vojoudi.', shopTitle: 'Upgrade Shop', shopSub: 'Buy items with RM coins. Some are permanent, others affect battle.', itemSwordTitle: 'Royal Sword <span class="tag">+Attack</span>', itemSwordSub: 'Increases attack power and range.', itemShieldTitle: 'Galactic Shield <span class="tag">+Defense</span>', itemShieldSub: 'Reduces damage taken.', itemSpeedTitle: 'Speed Shoes <span class="tag">+Speed</span>', itemSpeedSub: 'Increases movement speed.', itemHealthTitle: 'Extra Heart <span class="tag">+HP</span>', itemHealthSub: 'Increases maximum health.', btnShopClose: 'Close', btnShopReset: 'Reset Save', gameOverTitle: 'Game Over', gameOverSub: 'You lost. Try again and come back stronger.', btnRestart: 'Restart', btnGameOverBack: 'Back', victoryTitle: 'Arena Cleared!', btnVicContinue: 'Continue', btnVicBack: 'Back', shopStateTitle: 'Current Status:', shopCoins: 'Coins', shopHealth: 'HP', shopSpeed: 'Speed', shopAttack: 'Attack', shopArena: 'Unlocked Arena', msgNoMoney: 'Not enough RM', msgBuySuccess: 'Purchase successful', msgStart: 'Game Started', msgPlaceholder: 'e.g. Ali' },
+      ar: { player:'لاعب', easy:'سهل', normal:'متوسط', hard:'صعب', menuSub: 'نسخة غير متصلة بالإنترنت، ملف واحد وحفظ تلقائي باستخدام LocalStorage — مزيج من منصة، ترقية، معركة وساحة.', lblPlayerName: 'اسم اللاعب', lblLang: 'اللغة', lblDiff: 'صعوبة البوت', lblVolume: 'الصوت:', optEasy: 'سهل', optNormal: 'متوسط', optHard: 'صعب', featuresList: '<b>الميزات:</b><br>• الحركة والقفز<br>• عدو ذكي اصطناعيًا<br>• الهجوم والاندفاع<br>• النقاط وعملات RM<br>• متجر الترقيات<br>• حفظ تلقائي', btnContinue: 'استمرار', btnNewRun: 'تشغيل جديد', btnShop: 'المتجر', controlsHint: 'التحكم: ← → للحركة، ↑ أو Space للقفز، Z أو Attack للهجوم، X للاندفاع', lblLinks: 'الروابط', linkBale: 'قناة بله', linkDonate: 'الدعم المالي', lblCredits: 'الائتمان', txtCredits: 'تم إنشاء هذه اللعبة بواسطة محمد آرمان وجودي.', shopTitle: 'متجر الترقيات', shopSub: 'اشترِ العناصر باستخدام عملات RM. بعضها دائم وبعضها يؤثر في المعركة.', itemSwordTitle: 'سيف رويال <span class="tag">+Attack</span>', itemSwordSub: 'يزيد من قوة الهجوم والمدى.', itemShieldTitle: 'درع المجرة <span class="tag">+Defense</span>', itemShieldSub: 'يقلل من الضرر المتلقى.', itemSpeedTitle: 'حذاء السرعة <span class="tag">+Speed</span>', itemSpeedSub: 'يزيد من سرعة الحركة.', itemHealthTitle: 'قلب إضافي <span class="tag">+HP</span>', itemHealthSub: 'يزيد من الحد الأقصى للصحة.', btnShopClose: 'إغلاق', btnShopReset: 'إعادة تعيين الحفظ', gameOverTitle: 'انتهت اللعبة', gameOverSub: 'لقد خسرت. حاول مرة أخرى وعد أقوى.', btnRestart: 'إعادة المحاولة', btnGameOverBack: 'رجوع', victoryTitle: 'انتهت ساحة المعركة!', btnVicContinue: 'استمرار', btnVicBack: 'رجوع', shopStateTitle: 'الوضع الحالي:', shopCoins: 'عملات', shopHealth: 'الصحة', shopSpeed: 'السرعة', shopAttack: 'قوة الهجوم', shopArena: 'الساحة المفتوحة', msgNoMoney: 'RM غير كافية', msgBuySuccess: 'تم الشراء بنجاح', msgStart: 'بدأت اللعبة', msgPlaceholder: 'مثلاً Ali' }
+    };
+
+    let W = 1280, H = 720, scale = 1;
+    const state = { running:false, arena:1, maxArena:6, coins:0, score:0, lang:'fa', difficulty:'normal', volume:80, unlockedArena:1, messageT:0, gameOver:false, victory:false };
+    const player = { x:120, y:200, w:36, h:52, vx:0, vy:0, facing:1, onGround:false, health:100, maxHealth:100, speed:4.2, jump:14.2, attackPower:18, inv:0, attackCd:0, dashCd:0, dashT:0 };
+    let keys = {}; let platforms = []; let enemies = []; let coins = []; let particles = [];
+    function resize(){
+      const dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+      canvas.width = innerWidth * dpr; canvas.height = innerHeight * dpr;
+      canvas.style.width = innerWidth + 'px'; canvas.style.height = innerHeight + 'px';
+      ctx.setTransform(dpr,0,0,dpr,0,0); W = innerWidth; H = innerHeight; scale = Math.min(W/1280, H/720);
+    }
+    addEventListener('resize', resize);
+    function showMessage(t, ms=1400){ msg.textContent = t; msg.classList.add('show'); clearTimeout(state._msgT); state._msgT = setTimeout(()=>msg.classList.remove('show'), ms); }
+
+    function saveGame(){
+      const data = { name: playerNameInput.value.trim() || 'Player', lang: state.lang, difficulty: state.difficulty, volume: +volumeInput.value, coins: state.coins, score: state.score, unlockedArena: state.unlockedArena, arena: state.arena, player: { maxHealth: player.maxHealth, health: player.health, speed: player.speed, jump: player.jump, attackPower: player.attackPower } };
+      localStorage.setItem(LS_KEY, JSON.stringify(data));
+    }
+    function loadGame(){
+      try{
+        const data = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); if(!data) return;
+        playerNameInput.value = data.name || 'Player'; state.lang = data.lang || 'fa'; langSelect.value = state.lang; difficultySelect.value = data.difficulty || 'normal'; state.difficulty = difficultySelect.value; volumeInput.value = data.volume ?? 80; state.coins = data.coins || 0; state.score = data.score || 0; state.unlockedArena = data.unlockedArena || 1; state.arena = data.arena || 1;
+        if(data.player){ player.maxHealth = data.player.maxHealth || 100; player.health = data.player.health || player.maxHealth; player.speed = data.player.speed || 4.2; player.jump = data.player.jump || 14.2; player.attackPower = data.player.attackPower || 18; }
+      }catch(e){}
+    }
+    function resetRunOnly(){ state.arena = 1; state.score = 0; player.health = player.maxHealth; state.gameOver = false; state.victory = false; }
+    function resetSave(){ localStorage.removeItem(LS_KEY); location.reload(); }
+    function applyDifficulty(){ const d = state.difficulty; uiDifficulty.textContent = translations[state.lang][d] || d; }
+    function applyLanguage(){
+      const t = translations[state.lang] || translations.fa;
+      document.getElementById('menuSub').innerHTML = t.menuSub; document.getElementById('lblPlayerName').textContent = t.lblPlayerName;
+      document.getElementById('playerNameInput').placeholder = t.msgPlaceholder; document.getElementById('lblLang').textContent = t.lblLang;
+      document.getElementById('lblDiff').textContent = t.lblDiff; document.getElementById('lblVolume').textContent = t.lblVolume;
+      document.getElementById('optEasy').textContent = t.optEasy; document.getElementById('optNormal').textContent = t.optNormal; document.getElementById('optHard').textContent = t.optHard;
+      document.getElementById('featuresList').innerHTML = t.featuresList; document.getElementById('btnContinue').textContent = t.btnContinue;
+      document.getElementById('btnNewRun').textContent = t.btnNewRun; document.getElementById('btnShop').textContent = t.btnShop;
+      document.getElementById('controlsHint').textContent = t.controlsHint; document.getElementById('lblLinks').textContent = t.lblLinks;
+      document.getElementById('linkBale').textContent = t.linkBale; document.getElementById('linkDonate').textContent = t.linkDonate; document.getElementById('txtCredits').textContent = t.txtCredits;
+      document.getElementById('shopTitle').textContent = t.shopTitle; document.getElementById('shopSub').textContent = t.shopSub;
+      document.getElementById('itemSwordTitle').innerHTML = t.itemSwordTitle; document.getElementById('itemSwordSub').textContent = t.itemSwordSub;
+      document.getElementById('itemShieldTitle').innerHTML = t.itemShieldTitle; document.getElementById('itemShieldSub').textContent = t.itemShieldSub;
+      document.getElementById('itemSpeedTitle').innerHTML = t.itemSpeedTitle; document.getElementById('itemSpeedSub').textContent = t.itemSpeedSub;
+      document.getElementById('itemHealthTitle').innerHTML = t.itemHealthTitle; document.getElementById('itemHealthSub').textContent = t.itemHealthSub;
+      document.getElementById('btnShopClose').textContent = t.btnShopClose; document.getElementById('btnShopReset').textContent = t.btnShopReset;
+      document.getElementById('gameOverTitle').textContent = t.gameOverTitle; document.getElementById('gameOverSub').textContent = t.gameOverSub;
+      document.getElementById('btnRestart').textContent = t.btnRestart; document.getElementById('btnGameOverBack').textContent = t.btnGameOverBack;
+      if(state.arena < state.maxArena) { document.getElementById('victoryTitle').textContent = t.victoryTitle; }
+      document.getElementById('btnVicContinue').textContent = t.btnVicContinue; document.getElementById('btnVicBack').textContent = t.btnVicBack;
+      uiPlayer.textContent = (playerNameInput.value.trim() || t.player); uiDifficulty.textContent = t[state.difficulty] || state.difficulty;
+      document.documentElement.lang = state.lang; document.documentElement.dir = state.lang === 'en' ? 'ltr' : 'rtl';
+      updateShopState();
+    }
+    function updateShopState(){ const t = translations[state.lang] || translations.fa; shopState.innerHTML = `<b>${t.shopStateTitle}</b><br>${t.shopCoins}: ${state.coins} RM<br>${t.shopHealth}: ${Math.max(0, Math.floor(player.health))}/${player.maxHealth}<br>${t.shopSpeed}: ${player.speed.toFixed(1)}<br>${t.shopAttack}: ${player.attackPower}<br>${t.shopArena}: ${state.unlockedArena}`; }
+    function buy(item){
+      const t = translations[state.lang] || translations.fa; const price = {sword:20, shield:30, speed:25, health:35}[item];
+      if(state.coins < price){ showMessage(t.msgNoMoney); return; }
+      state.coins -= price;
+      if(item === 'sword') player.attackPower += 8; if(item === 'shield') player.maxHealth += 20; if(item === 'speed') player.speed += 0.6; if(item === 'health') player.health = Math.min(player.maxHealth, player.health + 40);
+      playSound('coin'); saveGame(); refreshUI(); updateShopState(); showMessage(t.msgBuySuccess);
+    }
+    function openShop(){ startMenu.classList.remove('show'); shopMenu.classList.add('show'); updateShopState(); initAudio(); }
+    function closeShop(){ shopMenu.classList.remove('show'); startMenu.classList.add('show'); saveGame(); }
+    function refreshUI(){ const t = translations[state.lang] || translations.fa; uiPlayer.textContent = playerNameInput.value.trim() || t.player; uiHealth.textContent = Math.max(0, Math.floor(player.health)); uiCoins.textContent = state.coins; uiArena.textContent = state.arena; uiScore.textContent = state.score; uiDifficulty.textContent = t[state.difficulty] || state.difficulty; }
+    function buildArena(arena){
+      platforms = []; enemies = []; coins = []; particles = []; const groundY = H - 70;
+      platforms.push({x:-200,y:groundY,w:W+400,h:80}); platforms.push({x:180,y:groundY-120,w:180,h:22}); platforms.push({x:500,y:groundY-200,w:220,h:22}); platforms.push({x:820,y:groundY-150,w:180,h:22}); platforms.push({x:1040,y:groundY-260,w:160,h:22});
+      for(let i=0;i<arena+2;i++){ coins.push({ x:280 + i*140 + Math.random()*100, y:groundY-200 - (i%3)*60, r:10, taken:false }); }
+      const count = state.difficulty === 'easy' ? arena : state.difficulty === 'normal' ? arena+1 : arena+2;
+      for(let i=0;i<count;i++){ enemies.push({ x:650 + i*210, y:groundY-52, w:34,h:48,vx:0, hp: state.difficulty === 'hard' ? 45 : state.difficulty === 'normal' ? 35 : 25, speed: state.difficulty === 'hard' ? 2.2 : state.difficulty === 'normal' ? 1.6 : 1.1, damage: state.difficulty === 'hard' ? 18 : state.difficulty === 'normal' ? 12 : 8, alive:true, dir: Math.random()<.5?-1:1 }); }
+      player.x = 110; player.y = groundY - player.h - 5; player.vx = player.vy = 0; player.onGround = false;
+    }
+    function startGame(newRun=true){ initAudio(); const t = translations[state.lang] || translations.fa; state.running = true; state.gameOver = false; state.victory = false; startMenu.classList.remove('show'); shopMenu.classList.remove('show'); gameOverMenu.classList.remove('show'); victoryMenu.classList.remove('show'); if(newRun) resetRunOnly(); buildArena(state.arena); refreshUI(); showMessage(t.msgStart); }
+    function restartRun(){ startGame(false); }
+    function nextArena(){ playSound('coin'); if(state.arena < state.maxArena){ state.arena++; if(state.arena > state.unlockedArena) state.unlockedArena = state.arena; saveGame(); startGame(false); } else { state.victory = false; backToMenu(); } }
+    function backToMenu(){ state.running = false; startMenu.classList.add('show'); shopMenu.classList.remove('show'); gameOverMenu.classList.remove('show'); victoryMenu.classList.remove('show'); saveGame(); refreshUI(); }
+    function addParticles(x,y,c,n=10){ for(let i=0;i<n;i++) particles.push({ x,y,vx:(Math.random()-.5)*5,vy:(Math.random()-.8)*5,r:2+Math.random()*3,c,life:40+Math.random()*20 }); }
+    function damagePlayer(d){ if(player.inv>0) return; let final = d; if(player.maxHealth > 100) final *= 0.85; player.health -= final; player.inv = 45; playSound('hitPlayer'); addParticles(player.x+player.w/2, player.y+player.h/2, '#ff6a7d', 12); showMessage('-' + Math.round(final) + ' HP', 700); if(player.health <= 0){ player.health = 0; state.gameOver = true; state.running = false; playSound('gameover'); gameOverMenu.classList.add('show'); saveGame(); } }
+    function update(){
+      const speedMul = state.difficulty === 'easy' ? 1 : state.difficulty === 'normal' ? 1 : 1.1; const moveSpeed = player.speed * speedMul;
+      if(keys['ArrowLeft'] || keys['a']){ player.vx = -moveSpeed; player.facing = -1; } else if(keys['ArrowRight'] || keys['d']){ player.vx = moveSpeed; player.facing = 1; } else player.vx *= 0.82;
+      if((keys['ArrowUp'] || keys[' '] || keys['w']) && player.onGround){ player.vy = -player.jump; player.onGround = false; playSound('jump'); }
+      if((keys['x'] || keys['X']) && player.dashCd<=0){ player.vx = player.facing * 11; player.dashT = 8; player.dashCd = 70; playSound('jump'); addParticles(player.x, player.y+player.h/2, '#6ac7ff', 10); }
+      if((keys['z'] || keys['Z'] || keys['k']) && player.attackCd<=0){
+        player.attackCd = 22; playSound('attack'); const hit = {x:player.facing>0 ? player.x+player.w : player.x-28, y:player.y+10, w:28, h:28}; addParticles(hit.x, hit.y, '#ffd56a', 8);
+        enemies.forEach(e=>{ if(e.alive && hit.x < e.x+e.w && hit.x+hit.w > e.x && hit.y < e.y+e.h && hit.y+hit.h > e.y){ e.hp -= player.attackPower; e.dir = player.facing; playSound('hitEnemy'); addParticles(e.x+e.w/2,e.y+e.h/2,'#ffd56a',10); if(e.hp <= 0){ e.alive = false; state.coins += 5; state.score += 100; playSound('coin'); addParticles(e.x+e.w/2,e.y+e.h/2,'#5bff9d',14); } } });
+      }
+      player.attackCd = Math.max(0, player.attackCd-1); player.dashCd = Math.max(0, player.dashCd-1); player.inv = Math.max(0, player.inv-1); if(player.dashT>0) player.dashT--; player.vy += 0.75; player.x += player.vx; player.y += player.vy; player.onGround = false;
+      for(const p of platforms){ const px = player.x, py = player.y, pw = player.w, ph = player.h; if(px < p.x+p.w && px+pw > p.x && py < p.y+p.h && py+ph > p.y){ if(player.vy >= 0 && py+ph - player.vy <= p.y + 10){ player.y = p.y - ph; player.vy = 0; player.onGround = true; } } }
+      player.x = Math.max(0, Math.min(W - player.w, player.x)); if(player.y > H + 200) damagePlayer(999);
+      for(const c of coins){ if(!c.taken && Math.hypot((player.x+player.w/2)-c.x,(player.y+player.h/2)-c.y) < 28){ c.taken = true; state.coins += 2; state.score += 25; playSound('coin'); addParticles(c.x,c.y,'#ffd56a',8); } }
+      for(const e of enemies){ if(!e.alive) continue; const dx = (player.x+player.w/2) - (e.x+e.w/2); const near = Math.abs(dx) < (state.difficulty === 'hard' ? 260 : 220); if(near) e.dir = dx > 0 ? 1 : -1; e.x += e.dir * e.speed * (near ? 1.4 : 0.7); if(e.x < 20) e.dir = 1; if(e.x > W-60) e.dir = -1; if(player.x < e.x+e.w && player.x+player.w > e.x && player.y < e.y+e.h && player.y+player.h > e.y){ damagePlayer(e.damage * (near ? 1 : 0.7)); player.x += dx>0 ? -8 : 8; } }
+      enemies = enemies.filter(e=>e.alive); particles.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=.12; p.life--; }); particles = particles.filter(p=>p.life>0);
+      if(enemies.length === 0){ state.running = false; state.score += 500; const reward = 20 + state.arena*10; state.coins += reward; playSound('coin'); document.getElementById('rewardText').textContent = `+${reward} RM | +500 Score`; victoryMenu.classList.add('show'); saveGame(); if(state.arena >= state.maxArena) { document.getElementById('victoryTitle').textContent = state.lang === 'en' ? 'All Arenas Cleared!' : state.lang === 'ar' ? 'انتهت كل الساحات!' : 'پایان همه آرناها!'; } }
+      refreshUI();
+    }
+    function draw(){
+      ctx.clearRect(0,0,W,H); const sky = ctx.createLinearGradient(0,0,0,H); sky.addColorStop(0,'#0c1b37'); sky.addColorStop(1,'#1a2f55'); ctx.fillStyle = sky; ctx.fillRect(0,0,W,H);
+      ctx.fillStyle = 'rgba(255,255,255,.35)'; for(let i=0;i<70;i++){ const x = (i*197)%W, y = (i*83)%Math.max(1,H*0.6); ctx.fillRect(x,y,2,2); }
+      ctx.fillStyle = 'rgba(80,180,255,.12)'; ctx.fillRect(0,H-70,W,70);
+      for(const p of platforms){ ctx.fillStyle = '#233a5f'; ctx.fillRect(p.x,p.y,p.w,p.h); ctx.fillStyle = '#4d7fc1'; ctx.fillRect(p.x,p.y,p.w,4); }
+      coins.forEach(c=>{ if(c.taken) return; ctx.beginPath(); ctx.fillStyle = '#ffd35b'; ctx.arc(c.x,c.y,c.r,0,Math.PI*2); ctx.fill(); ctx.strokeStyle = '#a96d00'; ctx.stroke(); });
+      enemies.forEach(e=>{ ctx.fillStyle = '#ff5b6e'; ctx.fillRect(e.x,e.y,e.w,e.h); ctx.fillStyle = '#fff'; ctx.fillRect(e.x+7,e.y+12,6,6); ctx.fillRect(e.x+e.w-13,e.y+12,6,6); ctx.fillStyle = '#261016'; ctx.fillRect(e.x+9,e.y+29,16,4); });
+      ctx.save(); ctx.translate(player.x + player.w/2, player.y + player.h/2); ctx.scale(player.facing,1); ctx.fillStyle = player.inv>0 ? 'rgba(255,255,255,.75)' : '#6ac7ff'; ctx.fillRect(-player.w/2,-player.h/2,player.w,player.h); ctx.fillStyle = '#143a5c'; ctx.fillRect(-12,-18,24,16); ctx.fillStyle = '#fff'; ctx.fillRect(-9,-12,4,4); ctx.fillRect(5,-12,4,4); ctx.restore();
+      particles.forEach(p=>{ ctx.fillStyle = p.c; ctx.globalAlpha = Math.max(0, p.life/60); ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill(); ctx.globalAlpha = 1; });
+    }
+    function loop(){ if(state.running) update(); draw(); requestAnimationFrame(loop); }
+    function bindHold(btn, key){ const down = e => { e.preventDefault(); initAudio(); keys[key] = true; }; const up = e => { e.preventDefault(); keys[key] = false; }; btn.addEventListener('pointerdown', down); addEventListener('pointerup', up); addEventListener('pointercancel', up); addEventListener('blur', ()=>keys[key]=false); }
+    bindHold(leftBtn, 'ArrowLeft'); bindHold(rightBtn, 'ArrowRight'); bindHold(jumpBtn, ' '); bindHold(attackBtn, 'z'); bindHold(dashBtn, 'x');
+    addEventListener('keydown', e => { initAudio(); keys[e.key] = true; }); addEventListener('keyup', e => { keys[e.key] = false; });
+    volumeInput.addEventListener('input', () => { volLabel.textContent = volumeInput.value + '%'; state.volume = +volumeInput.value; saveGame(); });
+    langSelect.addEventListener('change', () => { state.lang = langSelect.value; applyLanguage(); saveGame(); });
+    difficultySelect.addEventListener('change', () => { state.difficulty = difficultySelect.value; applyDifficulty(); saveGame(); });
+    playerNameInput.addEventListener('input', () => { const t = translations[state.lang] || translations.fa; uiPlayer.textContent = playerNameInput.value.trim() || t.player; saveGame(); });
+    document.getElementById('continueBtn').onclick = () => startGame(false); document.getElementById('newRunBtn').onclick = () => startGame(true); document.getElementById('shopBtn').onclick = openShop;
+    window.restartRun = restartRun; window.nextArena = nextArena; window.backToMenu = backToMenu; window.openShop = openShop; window.closeShop = closeShop; window.resetSave = resetSave; window.buy = buy;
+    loadGame(); applyLanguage(); refreshUI(); resize(); loop();
+  })();
+  </script>
+</body>
+</html>
